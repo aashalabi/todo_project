@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  web:
+    build: .
+    container_name: todo_web
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: "todo_project.settings.dev"
+    depends_on:
+      - tailwind
+      - db
+
+  tailwind:
+    build: .
+    container_name: todo_tailwind
+    working_dir: /app
+    command: >
+      sh -c "npm install && npx tailwindcss -i ./static_src/css/input.css -o ./static/css/output.css --watch"
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:15
+    container_name: todo_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: todo_user
+      POSTGRES_PASSWORD: todo_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
